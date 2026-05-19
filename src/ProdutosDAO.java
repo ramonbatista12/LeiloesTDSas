@@ -22,17 +22,41 @@ public class ProdutosDAO {
     ResultSet resultset;
     ArrayList<ProdutosDTO> listagem = new ArrayList<>();
     
+    public ProdutosDAO(){
+     conn = new conectaDAO().connectDB();
+    }
     public void cadastrarProduto (ProdutosDTO produto){
         
         
-        //conn = new conectaDAO().connectDB();
+       
         
         
     }
     
     public ArrayList<ProdutosDTO> listarProdutos(){
+        try {
+           var querye ="select * from produtos";
+        var preparedStatiment =conn.prepareStatement(querye);
+        var lista=new ArrayList<ProdutosDTO>();
+        var resultSet =preparedStatiment.executeQuery();
+            while (resultSet.next()) {                
+                var produto =new ProdutosDTO();
+                var id =resultSet.getInt("id");
+                var nome =resultSet.getString("nome");
+                var valor=resultSet.getInt("valor");
+                var estatus=resultSet.getString("status");
+                produto.setId(id);
+                produto.setNome(nome);
+                produto.setStatus(estatus);
+                produto.setValor(valor);
+                lista.add(produto);
+            }
+        return lista; 
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
         
-        return listagem;
     }
     
     
