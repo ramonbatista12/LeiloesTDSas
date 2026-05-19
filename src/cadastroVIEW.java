@@ -144,19 +144,38 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        ProdutosDTO produto = new ProdutosDTO();
         String nome = cadastroNome.getText();
         String valor = cadastroValor.getText();
+        if(!validarDados(nome, valor)){
+        return;
+        }
+        ProdutosDTO produto = new ProdutosDTO();
         String status = "A Venda";
         produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
+        produto.setValor(Integer.parseInt(valor)); 
         produto.setStatus(status);
-        
         ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
-        
+        var resposta= produtodao.cadastrarProduto(produto);
+        if(resposta instanceof  ProdutosDAO.Respsotas.Sucesso){
+        JOptionPane.showMessageDialog(this,"O produto foi salvo com sucesso");
+        }
+        if(resposta instanceof ProdutosDAO.Respsotas.Falha f){
+         JOptionPane.showMessageDialog(this,f.mensagem());
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
+    private boolean validarDados(String nome,String valor){
+    if(nome.isBlank()){
+    JOptionPane.showMessageDialog(this,"E nessesario digitar o nome do produto");
+    return false;
+    }
+    if(!valor.matches("\\d+")){
+    JOptionPane.showMessageDialog(this,"O valor do produto presisa ser um numero inteiro");
+    return false;
+    }
+    return true;
+    }
+    
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
         listagemVIEW listagem = new listagemVIEW(); 
         listagem.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

@@ -25,9 +25,23 @@ public class ProdutosDAO {
     public ProdutosDAO(){
      conn = new conectaDAO().connectDB();
     }
-    public void cadastrarProduto (ProdutosDTO produto){
+    public Respsotas cadastrarProduto (ProdutosDTO produto){
         
-        
+        try {
+          var string ="insert into produtos(nome,valor,status)values(?,?,?)";
+          var preparedeStatiment=conn.prepareStatement(string);
+          preparedeStatiment.setString(1,produto.getNome());
+          preparedeStatiment.setInt(2,produto.getValor());
+          preparedeStatiment.setString(3, produto.getStatus());
+          var respsota=preparedeStatiment.executeUpdate();
+          if(respsota>0) return new Respsotas.Sucesso();
+          else return new Respsotas.Falha("Ouve uma falha ao salvar o produto "+produto.getNome());
+          
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Respsotas.Falha("Ouve uma falha ao salvar o produto "+produto.getNome());
+          
+        } 
        
         
         
@@ -61,6 +75,9 @@ public class ProdutosDAO {
     
     
     
-        
+   public sealed interface Respsotas{
+   record Sucesso()implements Respsotas{}
+   record Falha(String mensagem)implements Respsotas{}
+   }
 }
 
