@@ -65,6 +65,7 @@ public class ProdutosDAO {
                 produto.setValor(valor);
                 lista.add(produto);
             }
+        preparedStatiment.close();
         return lista; 
         } catch (Exception e) {
             e.printStackTrace();
@@ -73,6 +74,22 @@ public class ProdutosDAO {
         
     }
     
+    public Respsotas update(Long id){
+        try {
+           var query = "update produtos set status=? where id =?";
+           var preparedStatiment =conn.prepareStatement(query);
+           preparedStatiment.setString(1,"Vendido");
+           preparedStatiment.setLong(2, id);
+           var update=preparedStatiment.executeUpdate();
+           preparedStatiment.close();
+           if(update==0)return new Respsotas.Falha("Erro ao vender produto");
+           else return new Respsotas.Sucesso();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new Respsotas.Falha("Falha ao vender produto");
+        }
+    
+    }
     
     
    public sealed interface Respsotas{

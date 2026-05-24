@@ -1,5 +1,7 @@
 
+import java.awt.EventQueue;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /*
@@ -43,17 +45,7 @@ public class listagemVIEW extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        listaProdutos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "ID", "Nome", "Valor", "Status"
-            }
-        ));
+        listaProdutos.setModel(new ModeloParaLista());
         jScrollPane1.setViewportView(listaProdutos);
 
         jLabel1.setFont(new java.awt.Font("Lucida Fax", 0, 18)); // NOI18N
@@ -137,11 +129,30 @@ public class listagemVIEW extends javax.swing.JFrame {
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
         String id = id_produto_venda.getText();
-        
+        Long idLong;
+        try {
+            idLong=Long.parseLong(id);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(rootPane,"E presiso digitar um id valido para realizar a compra");
+            return;
+        }
+        new Thread(()->{
         ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
+        var resposta=produtosdao.update(idLong);
+        if(resposta instanceof ProdutosDAO.Respsotas.Falha f){
+        java.awt.EventQueue.invokeLater(()->{
+        JOptionPane.showMessageDialog(rootPane, f.mensagem());
+        });
+        }
+        if(resposta instanceof ProdutosDAO.Respsotas.Sucesso){
+         java.awt.EventQueue.invokeLater(()->{
+             
+        JOptionPane.showMessageDialog(rootPane,"Venda Realizada com sucesso");
+        });
+        }
         listarProdutos();
+        }).start();
+        
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
@@ -173,24 +184,24 @@ public class listagemVIEW extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     private void listarProdutos(){
+    Runnable tarefa=()->{  
         try {
             ProdutosDAO produtosdao = new ProdutosDAO();
-            
-            DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
-            model.setNumRows(0);
-            
             ArrayList<ProdutosDTO> listagem = produtosdao.listarProdutos();
+            EventQueue.invokeLater(()->{
+                ((ModeloParaLista)listaProdutos.getModel()).updateLista(listagem);
+            });
             
-            for(int i = 0; i < listagem.size(); i++){
-                model.addRow(new Object[]{
-                    listagem.get(i).getId(),
-                    listagem.get(i).getNome(),
-                    listagem.get(i).getValor(),
-                    listagem.get(i).getStatus()
-                });
-            }
+           
         } catch (Exception e) {
-        }
+            e.printStackTrace();
+            EventQueue.invokeLater(()->{
+                ((ModeloParaLista)listaProdutos.getModel()).updateLista(new ArrayList<>());
+              JOptionPane.showMessageDialog(rootPane,"Erro ao listar produtos");
+        });
+            
+          }};
+    new Thread(tarefa).start();
     
     }
 }
