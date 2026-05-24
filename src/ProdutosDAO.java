@@ -13,6 +13,7 @@ import java.sql.Connection;
 import javax.swing.JOptionPane;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.List;
 
 
 public class ProdutosDAO {
@@ -91,6 +92,33 @@ public class ProdutosDAO {
     
     }
     
+    public List<ProdutosDTO> listarProdutosVendidos(){
+        try {
+            var query= "select * from produtos where status like 'Vendido'";
+            var preparedStatiment =conn.prepareStatement(query);
+            var lista =new ArrayList<ProdutosDTO>();
+            var resultSet=preparedStatiment.executeQuery();
+            while(resultSet.next()){
+             var produto =new ProdutosDTO();
+                var id =resultSet.getInt("id");
+                var nome =resultSet.getString("nome");
+                var valor=resultSet.getInt("valor");
+                var estatus=resultSet.getString("status");
+                produto.setId(id);
+                produto.setNome(nome);
+                produto.setStatus(estatus);
+                produto.setValor(valor);
+                lista.add(produto);
+            
+            }
+            preparedStatiment.close();
+            return lista;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+     
+    }
     
    public sealed interface Respsotas{
    record Sucesso()implements Respsotas{}

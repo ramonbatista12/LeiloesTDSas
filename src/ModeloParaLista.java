@@ -35,6 +35,11 @@ public class ModeloParaLista extends AbstractTableModel{
     }
     return null;
     }
+
+    @Override
+    public String getColumnName(int column) {
+        return cabesalho[column]; // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+    }
     
     public void updateLista(List<ProdutosDTO> l){
     lista=l;

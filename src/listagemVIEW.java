@@ -1,6 +1,7 @@
 
 import java.awt.EventQueue;
 import java.util.ArrayList;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -146,7 +147,7 @@ public class listagemVIEW extends javax.swing.JFrame {
         }
         if(resposta instanceof ProdutosDAO.Respsotas.Sucesso){
          java.awt.EventQueue.invokeLater(()->{
-             
+         id_produto_venda.setText("");
         JOptionPane.showMessageDialog(rootPane,"Venda Realizada com sucesso");
         });
         }
@@ -156,8 +157,10 @@ public class listagemVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
-        //vendasVIEW vendas = new vendasVIEW(); 
-        //vendas.setVisible(true);
+        var produtosVendidos=new ListaDeProdutosVendidos();
+        produtosVendidos.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        produtosVendidos.setLocationRelativeTo(this);
+        produtosVendidos.setVisible(true);
     }//GEN-LAST:event_btnVendasActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
