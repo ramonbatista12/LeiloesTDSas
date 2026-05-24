@@ -1,4 +1,5 @@
 
+import java.awt.EventQueue;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
@@ -149,7 +150,8 @@ public class cadastroVIEW extends javax.swing.JFrame {
         if(!validarDados(nome, valor)){
         return;
         }
-        ProdutosDTO produto = new ProdutosDTO();
+        Runnable runable =()->{
+         ProdutosDTO produto = new ProdutosDTO();
         String status = "A Venda";
         produto.setNome(nome);
         produto.setValor(Integer.parseInt(valor)); 
@@ -157,11 +159,17 @@ public class cadastroVIEW extends javax.swing.JFrame {
         ProdutosDAO produtodao = new ProdutosDAO();
         var resposta= produtodao.cadastrarProduto(produto);
         if(resposta instanceof  ProdutosDAO.Respsotas.Sucesso){
+        EventQueue.invokeLater(()->{
         JOptionPane.showMessageDialog(this,"O produto foi salvo com sucesso");
+        cadastroNome.setText("");
+        cadastroValor.setText("");
+        });
         }
         if(resposta instanceof ProdutosDAO.Respsotas.Falha f){
-         JOptionPane.showMessageDialog(this,f.mensagem());
+            EventQueue.invokeLater(()->{JOptionPane.showMessageDialog(this,f.mensagem());});
         }
+        };
+       new Thread(runable).start();
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private boolean validarDados(String nome,String valor){
